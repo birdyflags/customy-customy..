@@ -69,7 +69,7 @@ local function CreateWatermark(title)
 	local MainFrame = Instance.new("ScreenGui")
 	MainFrame.Name = "WatermarkUI"
 	MainFrame.Parent = game:GetService("CoreGui")
-	title = title or "VICE HUB"
+	title = title or "CENTRIX HUB"
 	local waterwarkFrame = Instance.new("Frame")
 	local UICorner = Instance.new("UICorner")
 	local vh_title = Instance.new("TextLabel")
@@ -595,7 +595,7 @@ function lib:Create(ver, size, hidekey)
 	vhlogo.BackgroundTransparency = 1.000
 	vhlogo.Position = UDim2.new(0.493750006, 0, 0.0207999982, 3)
 	vhlogo.Size = UDim2.new(0, 47, 0, 46)
-	vhlogo.Image = "rbxassetid://10272150497"
+	vhlogo.Image = "rbxassetid://88333131797563"
 
 	local LeftBarBackCorner = Instance.new("UICorner")
 	LeftBarBackCorner.CornerRadius = UDim.new(0, 5)

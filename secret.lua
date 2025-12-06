@@ -127,7 +127,7 @@ local function CreateWatermark(title)
 	vhlogo.BackgroundTransparency = 1.000
 	vhlogo.Position = UDim2.new(0.046, 0, 0.076, 3)
 	vhlogo.Size = UDim2.new(0, 20, 0, 19)
-	vhlogo.Image = "rbxassetid://10272150497"
+	vhlogo.Image = "rbxassetid://131988795770214"
 
 	clock.Name = "clock"
 	clock.Parent = waterwarkFrame

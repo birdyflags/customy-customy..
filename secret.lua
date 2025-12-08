@@ -2271,327 +2271,434 @@ function lib:Create(ver, size, hidekey)
 				end)
 			end
 
-			function items:Dropdown(side, text, default, options, cb, multi)
-				local opened = false
-				assert(type(options) == "table", "options must be a table")
-				assert(type(cb) == "function", "callback must be a function")
 
-				local Dropdown = Instance.new("Frame")
-				Dropdown.Name = text or ''
-				Dropdown.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-				Dropdown.BackgroundTransparency = 1.000
-				Dropdown.BorderColor3 = Color3.fromRGB(27, 42, 53)
-				Dropdown.BorderSizePixel = 0
-				Dropdown.Size = UDim2.new(1, 0, 0, 36)
 
-				local DropdownOutline = Instance.new("UIStroke")
-				DropdownOutline.Enabled = true
-				DropdownOutline.Parent = Dropdown
-				DropdownOutline.Color = Color3.fromRGB(31, 26, 61)
-				DropdownOutline.LineJoinMode = Enum.LineJoinMode.Miter
-				DropdownOutline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-				DropdownOutline.Thickness = 1
-				DropdownOutline.Transparency = 1
 
-				local DropdownTitle = Instance.new("TextLabel")
-				DropdownTitle.Name = "DropdownTitle"
-				DropdownTitle.Parent = Dropdown
-				DropdownTitle.AnchorPoint = Vector2.new(0, 0.5)
-				DropdownTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-				DropdownTitle.BackgroundTransparency = 1.000
-				DropdownTitle.ClipsDescendants = true
-				DropdownTitle.Position = UDim2.new(0, 21, 0.5, 0)
-				DropdownTitle.Size = UDim2.new(0, 180, 1, 0)
-				DropdownTitle.Font = Enum.Font.GothamMedium
-				DropdownTitle.Text = text
-				DropdownTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-				DropdownTitle.TextSize = 12.000
-				DropdownTitle.TextXAlignment = Enum.TextXAlignment.Left
+function items:Dropdown(side, text, default, options, cb, multi)
+	local opened = false
+	local selected = {}
+	assert(type(options) == "table", "options must be a table")
+	assert(type(cb) == "function", "callback must be a function")
 
-				local DropdownDropFrame = Instance.new("Frame")
-				DropdownDropFrame.Name = "DropdownDropFrame"
-				DropdownDropFrame.Parent = Dropdown
-				DropdownDropFrame.AnchorPoint = Vector2.new(1, 0.5)
-				DropdownDropFrame.BackgroundColor3 = Color3.fromRGB(34, 28, 64)
-				DropdownDropFrame.Position = UDim2.new(1, -12, 0.5, 0)
-				DropdownDropFrame.Size = UDim2.new(0, 173, 0, 22)
+	-- Initialize selected items for multi-select
+	if multi then
+		if type(default) == "table" then
+			for _, v in pairs(default) do
+				selected[v] = true
+			end
+		elseif type(default) == "string" and default ~= "" then
+			selected[default] = true
+		end
+	end
 
-				local DropdownDropFrameCorner = Instance.new("UICorner")
-				DropdownDropFrameCorner.CornerRadius = UDim.new(0, 2)
-				DropdownDropFrameCorner.Name = "DropdownDropFrameCorner"
-				DropdownDropFrameCorner.Parent = DropdownDropFrame
-
-				local DropdownInteract = Instance.new("TextButton")
-				DropdownInteract.Name = "DropdownInteract"
-				DropdownInteract.Parent = DropdownDropFrame
-				DropdownInteract.AnchorPoint = Vector2.new(0, 0.5)
-				DropdownInteract.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
-				DropdownInteract.BorderColor3 = Color3.fromRGB(27, 42, 53)
-				DropdownInteract.Position = UDim2.new(0, 0, 0.5, 0)
-				DropdownInteract.Size = UDim2.new(1, 0, 1, 0)
-				DropdownInteract.AutoButtonColor = false
-				DropdownInteract.Font = Enum.Font.SourceSans
-				DropdownInteract.Text = ""
-				DropdownInteract.TextColor3 = Color3.fromRGB(0, 0, 0)
-				DropdownInteract.TextSize = 14.000
-				DropdownInteract.BackgroundTransparency = 1
-
-				local DropdownDropFrameArrowHolder = Instance.new("Frame")
-				DropdownDropFrameArrowHolder.Name = "DropdownDropFrameArrowHolder"
-				DropdownDropFrameArrowHolder.Parent = DropdownDropFrame
-				DropdownDropFrameArrowHolder.AnchorPoint = Vector2.new(1, 0.5)
-				DropdownDropFrameArrowHolder.BackgroundColor3 = Color3.fromRGB(107, 89, 222)
-				DropdownDropFrameArrowHolder.Position = UDim2.new(1, -2, 0.5, 0)
-				DropdownDropFrameArrowHolder.Size = UDim2.new(0, 14, 0, 16)
-				
-				local DropdownDropFrameArrowHolderCorner = Instance.new("UICorner")
-				DropdownDropFrameArrowHolderCorner.CornerRadius = UDim.new(0, 4)
-				DropdownDropFrameArrowHolderCorner.Name = "DropdownDropFrameArrowHolderCorner"
-				DropdownDropFrameArrowHolderCorner.Parent = DropdownDropFrameArrowHolder
-
-				local DropdownArrow = Instance.new("ImageLabel")
-				DropdownArrow.Name = "DropdownArrow"
-				DropdownArrow.Parent = DropdownDropFrameArrowHolder
-				DropdownArrow.AnchorPoint = Vector2.new(0.5, 0.5)
-				DropdownArrow.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-				DropdownArrow.BackgroundTransparency = 1.000
-				DropdownArrow.Position = UDim2.new(0.5, 0, 0.5, 0)
-				DropdownArrow.Size = UDim2.new(1, 0, 1, 0)
-				DropdownArrow.Image = "rbxassetid://10125383411"
-
-				local DropdownSelected = Instance.new("TextLabel")
-				DropdownSelected.Name = "DropdownSelected"
-				DropdownSelected.Parent = DropdownDropFrame
-				DropdownSelected.AnchorPoint = Vector2.new(0, 0.5)
-				DropdownSelected.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-				DropdownSelected.BackgroundTransparency = 1.000
-				DropdownSelected.ClipsDescendants = false
-				DropdownSelected.Position = UDim2.new(0, 4, 0.5, 0)
-				DropdownSelected.Size = UDim2.new(1, -24, 1, 0)
-				DropdownSelected.Visible = true
-				DropdownSelected.Font = Enum.Font.Gotham
-				DropdownSelected.Text = string.format(default)
-				DropdownSelected.TextColor3 = Color3.fromRGB(255, 255, 255)
-				DropdownSelected.TextSize = 12.000
-				DropdownSelected.TextXAlignment = Enum.TextXAlignment.Left
-
-				local DropdownChildFrameOutline = Instance.new("Frame")
-				DropdownChildFrameOutline.Name = "DropdownChildFrame"
-				DropdownChildFrameOutline.Parent = DropdownDropFrame
-				DropdownChildFrameOutline.AnchorPoint = Vector2.new(0.5, 0)
-				DropdownChildFrameOutline.BackgroundColor3 = Color3.fromRGB(34, 28, 64)
-				DropdownChildFrameOutline.Position = UDim2.new(0.5, 0, 0, 0)
-				DropdownChildFrameOutline.Size = UDim2.new(1, 0, 0, 100)
-				DropdownChildFrameOutline.BackgroundTransparency = 1
-				DropdownChildFrameOutline.Visible = false
-				DropdownChildFrameOutline.ZIndex = 99
-
-				local DropdownChildFrameOutlineCorner = Instance.new("UICorner")
-				DropdownChildFrameOutlineCorner.CornerRadius = UDim.new(0, 4)
-				DropdownChildFrameOutlineCorner.Name = "DropdownChildFrameOutlineCorner"
-				DropdownChildFrameOutlineCorner.Parent = DropdownChildFrameOutline
-
-				local DropdownChildFrame = Instance.new("Frame")
-				DropdownChildFrame.Name = "DropdownChildFrame"
-				DropdownChildFrame.Parent = DropdownChildFrameOutline
-				DropdownChildFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-				DropdownChildFrame.BackgroundColor3 = Color3.fromRGB(22, 20, 45)
-				DropdownChildFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-				DropdownChildFrame.Size = UDim2.new(1, -2, 1, -2)
-				DropdownChildFrame.BackgroundTransparency = 1
-				DropdownChildFrame.ZIndex = 99
-
-				local DropdownChildFrameCorner = Instance.new("UICorner")
-				DropdownChildFrameCorner.CornerRadius = UDim.new(0, 4)
-				DropdownChildFrameCorner.Name = "DropdownChildFrameCorner"
-				DropdownChildFrameCorner.Parent = DropdownChildFrame
-
-				local DropdownChildFrameScroll = Instance.new("ScrollingFrame")
-				DropdownChildFrameScroll.Name = "DropdownChildFrameScroll"
-				DropdownChildFrameScroll.Parent = DropdownChildFrame
-				DropdownChildFrameScroll.Active = true
-				DropdownChildFrameScroll.AnchorPoint = Vector2.new(0.5, 0.5)
-				DropdownChildFrameScroll.BackgroundColor3 = Color3.fromRGB(33, 28, 64)
-				DropdownChildFrameScroll.BackgroundTransparency = 1.000
-				DropdownChildFrameScroll.BorderSizePixel = 0
-				DropdownChildFrameScroll.Position = UDim2.new(0.5, 0, 0.5, 0)
-				DropdownChildFrameScroll.Size = UDim2.new(1, 0, 1, -8)
-				DropdownChildFrameScroll.ScrollBarThickness = 0
-				DropdownChildFrameScroll.ZIndex = 99
-
-				local DropdownChildFrameScrollListing = Instance.new("UIListLayout")
-				DropdownChildFrameScrollListing.Name = "DropdownChildFrameScrollListing"
-				DropdownChildFrameScrollListing.Parent = DropdownChildFrameScroll
-				DropdownChildFrameScrollListing.HorizontalAlignment = Enum.HorizontalAlignment.Center
-				DropdownChildFrameScrollListing.SortOrder = Enum.SortOrder.LayoutOrder
-				DropdownChildFrameScrollListing.Padding = UDim.new(0, 1)
-
-				DropdownChildFrameScrollListing:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-					DropdownChildFrameScroll.CanvasSize = UDim2.new(0, 0, 0, DropdownChildFrameScrollListing.AbsoluteContentSize.Y) 
-				end)
-
-				DropdownInteract.MouseEnter:Connect(function()
-					TweenService:Create(DropdownDropFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(42, 34, 80)}):Play()
-				end)
-				DropdownInteract.MouseLeave:Connect(function()
-					TweenService:Create(DropdownDropFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(34, 28, 64)}):Play()
-				end)
-
-				local debounce = false
-				local opened
-
-				local function toggle()
-					DropdownChildFrameOutline.Visible = true
-					if (debounce) then return end
-
-					opened = not opened
-
-					if (not opened) then
-						debounce = true
-					end
-
-					local tween = TweenService:Create(DropdownChildFrame, TweenInfo.new(.2), {BackgroundTransparency = opened and 0 or 1})
-					TweenService:Create(DropdownChildFrameOutline, TweenInfo.new(.2), {BackgroundTransparency = opened and 0 or 1}):Play()
-					for i,v in next, DropdownChildFrameScroll:GetDescendants() do
-						if v:IsA('TextButton') then
-							game.TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency = opened and 0 or 1}):Play()
-						end
-						if v:IsA('TextLabel') then
-							game.TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextTransparency = opened and 0 or 1}):Play()
-						end
-						if v:IsA('ImageLabel') then
-							game.TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {ImageTransparency = opened and 0 or 1}):Play()
-						end
-					end
-
-					tween:Play()
-					if (not opened) then
-						wait(.2)
-						debounce = false
-					end
-
-					DropdownChildFrame.Visible = opened
-				end
-
-				local function dropdownoff()
-					if DropdownChildFrame.Visible == true then
-						opened = true
-						debounce = false
-						local tween = TweenService:Create(DropdownChildFrame, TweenInfo.new(.2), {BackgroundTransparency = 1})
-						TweenService:Create(DropdownChildFrameOutline, TweenInfo.new(.2), {BackgroundTransparency = 1}):Play()
-						for i,v in next, DropdownChildFrameScroll:GetDescendants() do
-							if v:IsA('TextButton') then
-								game.TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency = 1}):Play()
-							end
-							if v:IsA('TextLabel') then
-								game.TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextTransparency = 1}):Play()
-							end
-							if v:IsA('ImageLabel') then
-								game.TweeanService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {ImageTransparency = 1}):Play()
-							end
-						end
-						tween:Play()
-						opened = false
-						debounce = false
-						DropdownChildFrame.Visible = false
-					end
-				end
-
-				DropdownInteract.InputBegan:Connect(function(inp)
-					if (inp.UserInputType == Enum.UserInputType.MouseButton1) then
-						toggle()
-					end
-				end)
-
-				local in_drop = false
-				local in_drop2 = false
-				DropdownInteract.MouseEnter:Connect(function()
-					in_drop = true
-				end)
-				DropdownInteract.MouseLeave:Connect(function()
-					in_drop = false
-				end)
-				DropdownChildFrameScroll.MouseEnter:Connect(function()
-					in_drop2 = true
-				end)
-				DropdownChildFrameScroll.MouseLeave:Connect(function()
-					in_drop2 = false
-				end)
-				UserInputService.InputBegan:Connect(function(input)
-					if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.MouseButton2 then
-						if DropdownChildFrameScroll.Visible == true and not in_drop and not in_drop2 then
-							dropdownoff()
-							--DropdownScroll.Visible = false
-							--DropdownScroll.CanvasPosition = Vector2.new(0,0)
-						end
-					end
-				end)
-
-				local pressed = false
-				for _, opt in next, options do
-					local DropdownBtn = Instance.new("TextButton")
-					DropdownBtn.Name = "DropdownBtn"
-					DropdownBtn.Parent = DropdownChildFrameScroll
-					DropdownBtn.BackgroundColor3 = Color3.fromRGB(22, 20, 45)
-					DropdownBtn.Size = UDim2.new(1, -8, 0, 22)
-					DropdownBtn.Font = Enum.Font.SourceSans
-					DropdownBtn.Text = ""
-					DropdownBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-					DropdownBtn.TextSize = 14.000
-					DropdownBtn.AutoButtonColor = false
-					DropdownBtn.BackgroundTransparency = 1
-					DropdownBtn.ZIndex = 99
-
-					local DropdownBtnTitle = Instance.new("TextLabel")
-					DropdownBtnTitle.Name = "DropdownBtnTitle"
-					DropdownBtnTitle.Parent = DropdownBtn
-					DropdownBtnTitle.AnchorPoint = Vector2.new(1, 0.5)
-					DropdownBtnTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-					DropdownBtnTitle.BackgroundTransparency = 1.000
-					DropdownBtnTitle.ClipsDescendants = true
-					DropdownBtnTitle.Position = UDim2.new(1, 0, 0.5, 0)
-					DropdownBtnTitle.Size = UDim2.new(1, -6, 1, 0)
-					DropdownBtnTitle.Font = Enum.Font.Gotham
-					DropdownBtnTitle.Text = tostring(opt)
-					DropdownBtnTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-					DropdownBtnTitle.TextSize = 12.000
-					DropdownBtnTitle.TextXAlignment = Enum.TextXAlignment.Left
-					DropdownBtnTitle.TextTransparency = 1
-					DropdownBtnTitle.ZIndex = 99
-
-					local DropdownBtnCorner = Instance.new("UICorner")
-					DropdownBtnCorner.CornerRadius = UDim.new(0, 4)
-					DropdownBtnCorner.Name = "DropdownBtnCorner"
-					DropdownBtnCorner.Parent = DropdownBtn
-
-					DropdownBtn.MouseButton1Click:Connect(function()
-						if (pressed) then return end
-						pressed = true
-						DropdownSelected.Text = string.format(opt)
-						coroutine.wrap(cb)(opt)
-						toggle()
-						pressed = false
-					end)
-					DropdownBtn.MouseEnter:Connect(function()
-						TweenService:Create(DropdownBtn, TweenInfo.new(0, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundColor3 = Color3.fromRGB(107, 89, 222)}):Play()
-					end)
-					DropdownBtn.MouseLeave:Connect(function()
-						TweenService:Create(DropdownBtn, TweenInfo.new(0, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundColor3 = Color3.fromRGB(22, 20, 45)}):Play()
-					end)
-				end
-
-				if side == 'Left' then
-					Dropdown.Parent = Left
-				elseif side == 'Right' then
-					Dropdown.Parent = Right
-				else
-					Dropdown:Destroy()
-					print('please select a side for the ' .. text .. ' dropdown')
+	local function getSelectedText()
+		if multi then
+			local items = {}
+			for _, opt in ipairs(options) do
+				if selected[opt] then
+					table.insert(items, opt)
 				end
 			end
+			if #items == 0 then
+				return "None"
+			elseif #items > 2 then
+				return items[1] .. ", " .. items[2] .. " (+" .. (#items - 2) .. ")"
+			else
+				return table.concat(items, ", ")
+			end
+		else
+			return tostring(default)
+		end
+	end
 
+	local function getSelectedTable()
+		local items = {}
+		for _, opt in ipairs(options) do
+			if selected[opt] then
+				table.insert(items, opt)
+			end
+		end
+		return items
+	end
 
-			---SEARCH BAR FUNCTION---
+	local Dropdown = Instance.new("Frame")
+	Dropdown.Name = text or ''
+	Dropdown.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	Dropdown.BackgroundTransparency = 1.000
+	Dropdown.BorderColor3 = Color3.fromRGB(27, 42, 53)
+	Dropdown.BorderSizePixel = 0
+	Dropdown.Size = UDim2.new(1, 0, 0, 36)
+
+	local DropdownOutline = Instance.new("UIStroke")
+	DropdownOutline.Enabled = true
+	DropdownOutline.Parent = Dropdown
+	DropdownOutline.Color = Color3.fromRGB(31, 26, 61)
+	DropdownOutline.LineJoinMode = Enum.LineJoinMode.Miter
+	DropdownOutline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	DropdownOutline.Thickness = 1
+	DropdownOutline.Transparency = 1
+
+	local DropdownTitle = Instance.new("TextLabel")
+	DropdownTitle.Name = "DropdownTitle"
+	DropdownTitle.Parent = Dropdown
+	DropdownTitle.AnchorPoint = Vector2.new(0, 0.5)
+	DropdownTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	DropdownTitle.BackgroundTransparency = 1.000
+	DropdownTitle.ClipsDescendants = true
+	DropdownTitle.Position = UDim2.new(0, 21, 0.5, 0)
+	DropdownTitle.Size = UDim2.new(0, 180, 1, 0)
+	DropdownTitle.Font = Enum.Font.GothamMedium
+	DropdownTitle.Text = text
+	DropdownTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+	DropdownTitle.TextSize = 12.000
+	DropdownTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+	local DropdownDropFrame = Instance.new("Frame")
+	DropdownDropFrame.Name = "DropdownDropFrame"
+	DropdownDropFrame.Parent = Dropdown
+	DropdownDropFrame.AnchorPoint = Vector2.new(1, 0.5)
+	DropdownDropFrame.BackgroundColor3 = Color3.fromRGB(34, 28, 64)
+	DropdownDropFrame.Position = UDim2.new(1, -12, 0.5, 0)
+	DropdownDropFrame.Size = UDim2.new(0, 173, 0, 22)
+
+	local DropdownDropFrameCorner = Instance.new("UICorner")
+	DropdownDropFrameCorner.CornerRadius = UDim.new(0, 2)
+	DropdownDropFrameCorner.Name = "DropdownDropFrameCorner"
+	DropdownDropFrameCorner.Parent = DropdownDropFrame
+
+	local DropdownInteract = Instance.new("TextButton")
+	DropdownInteract.Name = "DropdownInteract"
+	DropdownInteract.Parent = DropdownDropFrame
+	DropdownInteract.AnchorPoint = Vector2.new(0, 0.5)
+	DropdownInteract.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+	DropdownInteract.BorderColor3 = Color3.fromRGB(27, 42, 53)
+	DropdownInteract.Position = UDim2.new(0, 0, 0.5, 0)
+	DropdownInteract.Size = UDim2.new(1, 0, 1, 0)
+	DropdownInteract.AutoButtonColor = false
+	DropdownInteract.Font = Enum.Font.SourceSans
+	DropdownInteract.Text = ""
+	DropdownInteract.TextColor3 = Color3.fromRGB(0, 0, 0)
+	DropdownInteract.TextSize = 14.000
+	DropdownInteract.BackgroundTransparency = 1
+
+	local DropdownDropFrameArrowHolder = Instance.new("Frame")
+	DropdownDropFrameArrowHolder.Name = "DropdownDropFrameArrowHolder"
+	DropdownDropFrameArrowHolder.Parent = DropdownDropFrame
+	DropdownDropFrameArrowHolder.AnchorPoint = Vector2.new(1, 0.5)
+	DropdownDropFrameArrowHolder.BackgroundColor3 = Color3.fromRGB(107, 89, 222)
+	DropdownDropFrameArrowHolder.Position = UDim2.new(1, -2, 0.5, 0)
+	DropdownDropFrameArrowHolder.Size = UDim2.new(0, 14, 0, 16)
+	
+	local DropdownDropFrameArrowHolderCorner = Instance.new("UICorner")
+	DropdownDropFrameArrowHolderCorner.CornerRadius = UDim.new(0, 4)
+	DropdownDropFrameArrowHolderCorner.Name = "DropdownDropFrameArrowHolderCorner"
+	DropdownDropFrameArrowHolderCorner.Parent = DropdownDropFrameArrowHolder
+
+	local DropdownArrow = Instance.new("ImageLabel")
+	DropdownArrow.Name = "DropdownArrow"
+	DropdownArrow.Parent = DropdownDropFrameArrowHolder
+	DropdownArrow.AnchorPoint = Vector2.new(0.5, 0.5)
+	DropdownArrow.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	DropdownArrow.BackgroundTransparency = 1.000
+	DropdownArrow.Position = UDim2.new(0.5, 0, 0.5, 0)
+	DropdownArrow.Size = UDim2.new(1, 0, 1, 0)
+	DropdownArrow.Image = "rbxassetid://10125383411"
+
+	local DropdownSelected = Instance.new("TextLabel")
+	DropdownSelected.Name = "DropdownSelected"
+	DropdownSelected.Parent = DropdownDropFrame
+	DropdownSelected.AnchorPoint = Vector2.new(0, 0.5)
+	DropdownSelected.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	DropdownSelected.BackgroundTransparency = 1.000
+	DropdownSelected.ClipsDescendants = true
+	DropdownSelected.Position = UDim2.new(0, 4, 0.5, 0)
+	DropdownSelected.Size = UDim2.new(1, -24, 1, 0)
+	DropdownSelected.Visible = true
+	DropdownSelected.Font = Enum.Font.Gotham
+	DropdownSelected.Text = multi and getSelectedText() or tostring(default)
+	DropdownSelected.TextColor3 = Color3.fromRGB(255, 255, 255)
+	DropdownSelected.TextSize = 12.000
+	DropdownSelected.TextXAlignment = Enum.TextXAlignment.Left
+
+	local DropdownChildFrameOutline = Instance.new("Frame")
+	DropdownChildFrameOutline.Name = "DropdownChildFrame"
+	DropdownChildFrameOutline.Parent = DropdownDropFrame
+	DropdownChildFrameOutline.AnchorPoint = Vector2.new(0.5, 0)
+	DropdownChildFrameOutline.BackgroundColor3 = Color3.fromRGB(34, 28, 64)
+	DropdownChildFrameOutline.Position = UDim2.new(0.5, 0, 0, 0)
+	DropdownChildFrameOutline.Size = UDim2.new(1, 0, 0, 100)
+	DropdownChildFrameOutline.BackgroundTransparency = 1
+	DropdownChildFrameOutline.Visible = false
+	DropdownChildFrameOutline.ZIndex = 99
+
+	local DropdownChildFrameOutlineCorner = Instance.new("UICorner")
+	DropdownChildFrameOutlineCorner.CornerRadius = UDim.new(0, 4)
+	DropdownChildFrameOutlineCorner.Name = "DropdownChildFrameOutlineCorner"
+	DropdownChildFrameOutlineCorner.Parent = DropdownChildFrameOutline
+
+	local DropdownChildFrame = Instance.new("Frame")
+	DropdownChildFrame.Name = "DropdownChildFrame"
+	DropdownChildFrame.Parent = DropdownChildFrameOutline
+	DropdownChildFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	DropdownChildFrame.BackgroundColor3 = Color3.fromRGB(22, 20, 45)
+	DropdownChildFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+	DropdownChildFrame.Size = UDim2.new(1, -2, 1, -2)
+	DropdownChildFrame.BackgroundTransparency = 1
+	DropdownChildFrame.ZIndex = 99
+
+	local DropdownChildFrameCorner = Instance.new("UICorner")
+	DropdownChildFrameCorner.CornerRadius = UDim.new(0, 4)
+	DropdownChildFrameCorner.Name = "DropdownChildFrameCorner"
+	DropdownChildFrameCorner.Parent = DropdownChildFrame
+
+	local DropdownChildFrameScroll = Instance.new("ScrollingFrame")
+	DropdownChildFrameScroll.Name = "DropdownChildFrameScroll"
+	DropdownChildFrameScroll.Parent = DropdownChildFrame
+	DropdownChildFrameScroll.Active = true
+	DropdownChildFrameScroll.AnchorPoint = Vector2.new(0.5, 0.5)
+	DropdownChildFrameScroll.BackgroundColor3 = Color3.fromRGB(33, 28, 64)
+	DropdownChildFrameScroll.BackgroundTransparency = 1.000
+	DropdownChildFrameScroll.BorderSizePixel = 0
+	DropdownChildFrameScroll.Position = UDim2.new(0.5, 0, 0.5, 0)
+	DropdownChildFrameScroll.Size = UDim2.new(1, 0, 1, -8)
+	DropdownChildFrameScroll.ScrollBarThickness = 0
+	DropdownChildFrameScroll.ZIndex = 99
+
+	local DropdownChildFrameScrollListing = Instance.new("UIListLayout")
+	DropdownChildFrameScrollListing.Name = "DropdownChildFrameScrollListing"
+	DropdownChildFrameScrollListing.Parent = DropdownChildFrameScroll
+	DropdownChildFrameScrollListing.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	DropdownChildFrameScrollListing.SortOrder = Enum.SortOrder.LayoutOrder
+	DropdownChildFrameScrollListing.Padding = UDim.new(0, 1)
+
+	DropdownChildFrameScrollListing:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		DropdownChildFrameScroll.CanvasSize = UDim2.new(0, 0, 0, DropdownChildFrameScrollListing.AbsoluteContentSize.Y) 
+	end)
+
+	DropdownInteract.MouseEnter:Connect(function()
+		TweenService:Create(DropdownDropFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(42, 34, 80)}):Play()
+	end)
+	DropdownInteract.MouseLeave:Connect(function()
+		TweenService:Create(DropdownDropFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(34, 28, 64)}):Play()
+	end)
+
+	local debounce = false
+
+	local function toggle()
+		DropdownChildFrameOutline.Visible = true
+		if (debounce) then return end
+
+		opened = not opened
+
+		if (not opened) then
+			debounce = true
+		end
+
+		local tween = TweenService:Create(DropdownChildFrame, TweenInfo.new(.2), {BackgroundTransparency = opened and 0 or 1})
+		TweenService:Create(DropdownChildFrameOutline, TweenInfo.new(.2), {BackgroundTransparency = opened and 0 or 1}):Play()
+		for i,v in next, DropdownChildFrameScroll:GetDescendants() do
+			if v:IsA('TextButton') then
+				TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency = opened and 0 or 1}):Play()
+			end
+			if v:IsA('TextLabel') then
+				TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextTransparency = opened and 0 or 1}):Play()
+			end
+			if v:IsA('ImageLabel') then
+				TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {ImageTransparency = opened and 0 or 1}):Play()
+			end
+		end
+
+		tween:Play()
+		if (not opened) then
+			task.wait(.2)
+			debounce = false
+		end
+
+		DropdownChildFrame.Visible = opened
+	end
+
+	local function dropdownoff()
+		if DropdownChildFrame.Visible == true then
+			opened = true
+			debounce = false
+			local tween = TweenService:Create(DropdownChildFrame, TweenInfo.new(.2), {BackgroundTransparency = 1})
+			TweenService:Create(DropdownChildFrameOutline, TweenInfo.new(.2), {BackgroundTransparency = 1}):Play()
+			for i,v in next, DropdownChildFrameScroll:GetDescendants() do
+				if v:IsA('TextButton') then
+					TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency = 1}):Play()
+				end
+				if v:IsA('TextLabel') then
+					TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextTransparency = 1}):Play()
+				end
+				if v:IsA('ImageLabel') then
+					TweenService:Create(v, TweenInfo.new(.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {ImageTransparency = 1}):Play()
+				end
+			end
+			tween:Play()
+			opened = false
+			debounce = false
+			DropdownChildFrame.Visible = false
+		end
+	end
+
+	DropdownInteract.InputBegan:Connect(function(inp)
+		if (inp.UserInputType == Enum.UserInputType.MouseButton1) then
+			toggle()
+		end
+	end)
+
+	local in_drop = false
+	local in_drop2 = false
+	DropdownInteract.MouseEnter:Connect(function()
+		in_drop = true
+	end)
+	DropdownInteract.MouseLeave:Connect(function()
+		in_drop = false
+	end)
+	DropdownChildFrameScroll.MouseEnter:Connect(function()
+		in_drop2 = true
+	end)
+	DropdownChildFrameScroll.MouseLeave:Connect(function()
+		in_drop2 = false
+	end)
+	UserInputService.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.MouseButton2 then
+			if DropdownChildFrameScroll.Visible == true and not in_drop and not in_drop2 then
+				dropdownoff()
+			end
+		end
+	end)
+
+	local pressed = false
+	local checkmarks = {}
+	
+	for _, opt in next, options do
+		local DropdownBtn = Instance.new("TextButton")
+		DropdownBtn.Name = "DropdownBtn_" .. opt
+		DropdownBtn.Parent = DropdownChildFrameScroll
+		DropdownBtn.BackgroundColor3 = Color3.fromRGB(22, 20, 45)
+		DropdownBtn.Size = UDim2.new(1, -8, 0, 22)
+		DropdownBtn.Font = Enum.Font.SourceSans
+		DropdownBtn.Text = ""
+		DropdownBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+		DropdownBtn.TextSize = 14.000
+		DropdownBtn.AutoButtonColor = false
+		DropdownBtn.BackgroundTransparency = 1
+		DropdownBtn.ZIndex = 99
+
+		local DropdownBtnTitle = Instance.new("TextLabel")
+		DropdownBtnTitle.Name = "DropdownBtnTitle"
+		DropdownBtnTitle.Parent = DropdownBtn
+		DropdownBtnTitle.AnchorPoint = Vector2.new(0, 0.5)
+		DropdownBtnTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		DropdownBtnTitle.BackgroundTransparency = 1.000
+		DropdownBtnTitle.ClipsDescendants = true
+		DropdownBtnTitle.Position = UDim2.new(0, multi and 24 or 6, 0.5, 0)
+		DropdownBtnTitle.Size = UDim2.new(1, multi and -30 or -6, 1, 0)
+		DropdownBtnTitle.Font = Enum.Font.Gotham
+		DropdownBtnTitle.Text = tostring(opt)
+		DropdownBtnTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+		DropdownBtnTitle.TextSize = 12.000
+		DropdownBtnTitle.TextXAlignment = Enum.TextXAlignment.Left
+		DropdownBtnTitle.TextTransparency = 1
+		DropdownBtnTitle.ZIndex = 99
+
+		local DropdownBtnCorner = Instance.new("UICorner")
+		DropdownBtnCorner.CornerRadius = UDim.new(0, 4)
+		DropdownBtnCorner.Name = "DropdownBtnCorner"
+		DropdownBtnCorner.Parent = DropdownBtn
+
+		-- Checkbox for multi-select
+		local CheckBox, CheckMark
+		if multi then
+			CheckBox = Instance.new("Frame")
+			CheckBox.Name = "CheckBox"
+			CheckBox.Parent = DropdownBtn
+			CheckBox.AnchorPoint = Vector2.new(0, 0.5)
+			CheckBox.BackgroundColor3 = Color3.fromRGB(33, 28, 64)
+			CheckBox.Position = UDim2.new(0, 4, 0.5, 0)
+			CheckBox.Size = UDim2.new(0, 14, 0, 14)
+			CheckBox.ZIndex = 100
+
+			local CheckBoxCorner = Instance.new("UICorner")
+			CheckBoxCorner.CornerRadius = UDim.new(0, 3)
+			CheckBoxCorner.Parent = CheckBox
+
+			local CheckBoxStroke = Instance.new("UIStroke")
+			CheckBoxStroke.Parent = CheckBox
+			CheckBoxStroke.Color = Color3.fromRGB(107, 89, 222)
+			CheckBoxStroke.Thickness = 1
+			CheckBoxStroke.Transparency = 0
+
+			CheckMark = Instance.new("ImageLabel")
+			CheckMark.Name = "CheckMark"
+			CheckMark.Parent = CheckBox
+			CheckMark.AnchorPoint = Vector2.new(0.5, 0.5)
+			CheckMark.BackgroundTransparency = 1
+			CheckMark.Position = UDim2.new(0.5, 0, 0.5, 0)
+			CheckMark.Size = UDim2.new(0, 10, 0, 10)
+			CheckMark.Image = "rbxassetid://3926305904"
+			CheckMark.ImageRectOffset = Vector2.new(644, 204)
+			CheckMark.ImageRectSize = Vector2.new(36, 36)
+			CheckMark.ImageColor3 = Color3.fromRGB(107, 89, 222)
+			CheckMark.ImageTransparency = selected[opt] and 0 or 1
+			CheckMark.ZIndex = 101
+
+			checkmarks[opt] = CheckMark
+
+			if selected[opt] then
+				CheckBox.BackgroundColor3 = Color3.fromRGB(107, 89, 222)
+			end
+		end
+
+		DropdownBtn.MouseButton1Click:Connect(function()
+			if multi then
+				-- Multi-select: toggle selection
+				selected[opt] = not selected[opt]
+				
+				if CheckMark then
+					TweenService:Create(CheckMark, TweenInfo.new(0.15), {ImageTransparency = selected[opt] and 0 or 1}):Play()
+				end
+				if CheckBox then
+					TweenService:Create(CheckBox, TweenInfo.new(0.15), {BackgroundColor3 = selected[opt] and Color3.fromRGB(107, 89, 222) or Color3.fromRGB(33, 28, 64)}):Play()
+				end
+				
+				DropdownSelected.Text = getSelectedText()
+				coroutine.wrap(cb)(getSelectedTable())
+			else
+				-- Single select: original behavior
+				if (pressed) then return end
+				pressed = true
+				DropdownSelected.Text = tostring(opt)
+				coroutine.wrap(cb)(opt)
+				toggle()
+				pressed = false
+			end
+		end)
+		
+		DropdownBtn.MouseEnter:Connect(function()
+			TweenService:Create(DropdownBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundColor3 = Color3.fromRGB(40, 35, 75)}):Play()
+		end)
+		DropdownBtn.MouseLeave:Connect(function()
+			TweenService:Create(DropdownBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundColor3 = Color3.fromRGB(22, 20, 45)}):Play()
+		end)
+	end
+
+	if side == 'Left' then
+		Dropdown.Parent = Left
+	elseif side == 'Right' then
+		Dropdown.Parent = Right
+	else
+		Dropdown:Destroy()
+		print('please select a side for the ' .. text .. ' dropdown')
+	end
+	
+	-- Fire initial callback for multi-select with defaults
+	if multi and type(default) == "table" and #default > 0 then
+		coroutine.wrap(cb)(getSelectedTable())
+	end
+end
+								---SEARCH BAR FUNCTION(please dont touch this it will kill the entire script)---
 			local function Refresh()
 				local entry = string.lower(SearchBox.Text)
 				for i,v in pairs(Left:GetChildren()) do
@@ -2631,6 +2738,7 @@ function lib:Create(ver, size, hidekey)
 	end
 	return tabs
 end
+
 function lib:Notify(title, desc, dur)
 	local Notification = Instance.new("Frame")
 	Notification.Name = "Notification"

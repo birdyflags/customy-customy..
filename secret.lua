@@ -1,5 +1,5 @@
--- // official vicehub ui library source code self leak by v2ce
--- // shitty code from 2021
+-- // hi?
+-- // shitty code from 1945
 
 local Global = getgenv and getgenv() or _G;
 -- // söylesene bana, tüm bunlar ne zaman sona erecek?
